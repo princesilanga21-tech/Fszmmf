@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Birthday Surprise</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  font-family:Georgia,serif;
+  color:white;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 20% 25%,#34206c 0%,transparent 38%),
+    radial-gradient(ellipse at 80% 70%,#102f68 0%,transparent 40%),
+    radial-gradient(ellipse at 55% 45%,#42205d 0%,transparent 45%),
+    radial-gradient(ellipse at 15% 85%,#172e5b 0%,transparent 35%),
+    #050817;
+  background-size:180% 180%;
+  animation:galaxyMove 22s ease-in-out infinite alternate;
+}
+
+@keyframes galaxyMove{
+  0%{background-position:0% 0%}
+  50%{background-position:100% 70%}
+  100%{background-position:20% 100%}
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),
+    radial-gradient(1px 1px at 80px 110px,#b9d9ff 99%,transparent),
+    radial-gradient(2px 2px at 150px 70px,#fff 99%,transparent),
+    radial-gradient(1px 1px at 190px 180px,#d9c5ff 99%,transparent),
+    radial-gradient(2px 2px at 240px 40px,#fff 99%,transparent),
+    radial-gradient(1px 1px at 300px 140px,#a8caff 99%,transparent);
+  background-size:320px 220px;
+  opacity:.75;
+  animation:starDrift 35s linear infinite;
+}
+
+@keyframes starDrift{
+  from{transform:translateY(0)}
+  to{transform:translateY(-220px)}
+}
+
+[hidden]{display:none!important}
+
+.scene{
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  padding:25px;
+}
+
+h1{
+  font-size:clamp(30px,7vw,48px);
+  margin-bottom:18px;
+  text-shadow:0 2px 15px #a8caff80;
+}
+
+p{line-height:1.8;font-size:17px}
+
+button{
+  border:1px solid #c5d9ffb0;
+  background:#182b5570;
+  color:white;
+  padding:13px 35px;
+  border-radius:30px;
+  font-size:14px;
+  letter-spacing:3px;
+  cursor:pointer;
+  margin-top:28px;
+  backdrop-filter:blur(8px);
+  transition:.3s;
+}
+
+button:hover{
+  background:#526caa90;
+  transform:scale(1.06);
+}
+
+.small-title{
+  letter-spacing:5px;
+  font-size:13px;
+  margin-bottom:18px;
+}
+
+#dateText{
+  font-size:clamp(30px,7vw,48px);
+  transition:opacity 1.5s;
+}
+
+#birthdayTitle{
+  opacity:0;
+  transition:opacity 1.5s;
+}
+
+#typedMessage{
+  max-width:480px;
+  min-height:110px;
+  font-size:17px;
+  line-height:1.9;
+  margin-top:15px;
+}
+
+#nextButton{opacity:0;transition:opacity 1s}
+
+/* FLOATING HEARTS */
+#floatingHearts,#confettiLayer,#sparkles{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:1;
+}
+
+.float-heart{
+  position:absolute;
+  bottom:-40px;
+  color:#b9d9ff;
+  animation:floatUp linear forwards;
+  text-shadow:0 0 12px #8abaff;
+}
+
+@keyframes floatUp{
+  from{transform:translateY(0) rotate(0deg);opacity:0}
+  15%{opacity:.9}
+  to{transform:translateY(-115vh) rotate(35deg);opacity:0}
+}
+
+.confetti{
+  position:absolute;
+  top:-20px;
+  width:9px;
+  height:13px;
+  animation:fall 3s ease-in forwards;
+}
+
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(800deg);opacity:0}
+}
+
+.sparkle{
+  position:absolute;
+  color:#dceaff;
+  animation:twinkle 2s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle{
+  from{opacity:.2;transform:scale(.7)}
+  to{opacity:1;transform:scale(1.3)}
+}
+
+/* BLUE FLOWER HEART */
+#presentScene{background:transparent}
+
+#flowerHeart{
+  position:relative;
+  width:min(350px,90vw);
+  height:320px;
+  margin:0 auto;
+  flex-shrink:0;
+}
+
+.flower{
+  position:absolute;
+  transform:translate(-50%,-50%) scale(.2);
+  opacity:0;
+  font-size:clamp(13px,4vw,17px);
+  line-height:1;
+  animation:flowerAppear .4s ease forwards;
+  text-shadow:0 0 7px #8acfff;
+}
+
+@keyframes flowerAppear{
+  to{
+    transform:translate(-50%,-50%) scale(1);
+    opacity:1;
+  }
+}
+
+/* BIRTHDAY MESSAGE */
+#presentMessage{
+  opacity:0;
+  transform:translateY(15px);
+  transition:1.5s ease;
+  margin:12px auto 30px;
+  max-width:520px;
+  width:100%;
+  padding:0 12px;
+  text-shadow:0 0 12px #8abaff;
+}
+
+#presentMessage.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.present-title{
+  font-size:27px;
+  margin-bottom:18px;
+}
+
+.present-subtitle{
+  font-size:15px;
+  line-height:2;
+  color:#e6edff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="floatingHearts"></div>
+<div id="confettiLayer"></div>
+<div id="sparkles"></div>
+
+<section class="scene" id="opening">
+  <div class="small-title">A LITTLE SURPRISE</div>
+  <h1>SIMPLE CODING</h1>
+  <p>Press start to begin</p>
+  <button id="startButton">START</button>
+</section>
+
+<section class="scene" id="introScene" hidden>
+  <div id="dateText">It's December 30th</div>
+  <div>
+    <h1 id="birthdayTitle">It's Your Birthday!</h1>
+    <p id="typedMessage"></p>
+    <button id="nextButton">NEXT</button>
+  </div>
+</section>
+
+<section class="scene" id="presentScene" hidden>
+  <div id="flowerHeart"></div>
+
+  <div id="presentMessage">
+    <div class="present-title">Happy Birthday! ♡</div>
+
+    <p class="present-subtitle">
+      I hope you have a wonderful day filled with happiness and meaningful moments.
+      May this new chapter of your life bring you more opportunities, success, and countless reasons to smile.
+      <br><br>
+      Always remember to take care of yourself. Don't be too hard on yourself, and make sure to give yourself time to rest and enjoy the little things.
+      <br><br>
+      I genuinely hope life brings you the things you've been wishing for.
+      And perhaps, someday, I'll have the chance to know you better.
+      <br><br>
+      Once again, happy birthday. Enjoy your special day, and keep smiling. ♡
+    </p>
+  </div>
+</section>
+
+<script>
+const opening=document.getElementById("opening");
+const introScene=document.getElementById("introScene");
+const presentScene=document.getElementById("presentScene");
+
+const floatingHearts=document.getElementById("floatingHearts");
+const confettiLayer=document.getElementById("confettiLayer");
+const sparkles=document.getElementById("sparkles");
+
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+let heartInterval=null;
+
+function createFloatingHeart(){
+  const heart=document.createElement("div");
+  heart.className="float-heart";
+  heart.textContent=Math.random()>.5?"♡":"♥";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.fontSize=(14+Math.random()*22)+"px";
+  heart.style.animationDuration=(6+Math.random()*6)+"s";
+  floatingHearts.appendChild(heart);
+  setTimeout(()=>heart.remove(),13000);
+}
+
+function startFloatingHearts(){
+  if(heartInterval)return;
+  for(let i=0;i<12;i++){
+    setTimeout(createFloatingHeart,i*180);
+  }
+  heartInterval=setInterval(createFloatingHeart,450);
+}
+
+function createConfetti(){
+  const colors=["#fff","#80bfff","#a9dfff","#c8aaff","#ffe69a"];
+  for(let i=0;i<100;i++){
+    const piece=document.createElement("div");
+    piece.className="confetti";
+    piece.style.left=Math.random()*100+"vw";
+    piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+    piece.style.animationDelay=Math.random()*1.5+"s";
+    piece.style.animationDuration=(2+Math.random()*2)+"s";
+    confettiLayer.appendChild(piece);
+    setTimeout(()=>piece.remove(),5000);
+  }
+}
+
+function createSparkles(){
+  if(sparkles.children.length)return;
+  for(let i=0;i<35;i++){
+    const star=document.createElement("span");
+    star.className="sparkle";
+    star.textContent="✦";
+    star.style.left=Math.random()*100+"vw";
+    star.style.top=Math.random()*100+"vh";
+    star.style.fontSize=(8+Math.random()*12)+"px";
+    star.style.animationDelay=Math.random()*2+"s";
+    sparkles.appendChild(star);
+  }
+}
+
+async function typeMessage(element,message,speed){
+  element.textContent="";
+  for(const letter of message){
+    element.textContent+=letter;
+    await sleep(speed);
+  }
+}
+
+document.getElementById("startButton").addEventListener("click",async()=>{
+  opening.hidden=true;
+  introScene.hidden=false;
+
+  startFloatingHearts();
+  createConfetti();
+  createSparkles();
+
+  const dateText=document.getElementById("dateText");
+  const birthdayTitle=document.getElementById("birthdayTitle");
+  const typedMessage=document.getElementById("typedMessage");
+  const nextButton=document.getElementById("nextButton");
+
+  await sleep(2200);
+  dateText.style.opacity="0";
+
+  await sleep(1600);
+  dateText.hidden=true;
+  birthdayTitle.style.opacity="1";
+
+  await sleep(900);
+
+  await typeMessage(
+    typedMessage,
+    "Another year, another beautiful chapter. May your day be filled with happiness, laughter, and wonderful memories. You deserve all the good things life has to offer. ♡",
+    38
+  );
+
+  nextButton.style.opacity="1";
+});
+
+function insideHeart(x,y){
+  const a=x*x+y*y-1;
+  return a*a*a-x*x*y*y*y<=0;
+}
+
+function createFlowerHeart(){
+  const container=document.getElementById("flowerHeart");
+  container.innerHTML="";
+
+  const flowers=[];
+  const colors=["#80caff","#a6dcff","#65b9f2","#c1e8ff","#ffffff","#91d4ff"];
+
+  for(let x=-1.2;x<=1.2;x+=0.065){
+    for(let y=-1.2;y<=1.2;y+=0.065){
+      if(insideHeart(x,y)){
+        flowers.push({x,y});
+      }
+    }
+  }
+
+  flowers.sort((a,b)=>(a.y-b.y)||(a.x-b.x));
+
+  flowers.forEach((point,index)=>{
+    const flower=document.createElement("span");
+    flower.className="flower";
+    flower.textContent="✿";
+    flower.style.left=(50+point.x*39)+"%";
+    flower.style.top=(50-point.y*34)+"%";
+    flower.style.color=colors[Math.floor(Math.random()*colors.length)];
+    flower.style.animationDelay=(index*0.006)+"s";
+    container.appendChild(flower);
+  });
+
+  return flowers.length*6+700;
+}
+
+document.getElementById("nextButton").addEventListener("click",async()=>{
+  introScene.hidden=true;
+  presentScene.hidden=false;
+
+  startFloatingHearts();
+
+  const duration=createFlowerHeart();
+
+  await sleep(duration);
+  document.getElementById("presentMessage").classList.add("show");
+});
+</script>
+
+</body>
+</html>
